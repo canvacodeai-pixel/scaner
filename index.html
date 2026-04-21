@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScanJawab - Scanner LJK Siswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Scan LJK modern untuk guru</p>
+        <h1>ScanJawab</h1>
+        <p class="hero-text">
+          Aplikasi pemeriksa jawaban siswa berbasis kamera atau upload foto,
+          terinspirasi dari ZipGrade dan EvalBee.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#workspace">Mulai Gunakan</a>
+          <button class="ghost-btn" id="loadDemoBtn" type="button">Isi Demo</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-stat">
+          <span>Mode</span>
+          <strong>Scan + Koreksi</strong>
+        </div>
+        <div class="hero-stat">
+          <span>Format</span>
+          <strong>1 - 60 soal</strong>
+        </div>
+        <div class="hero-stat">
+          <span>Sumber</span>
+          <strong>Kamera / Galeri</strong>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <section class="panel config-panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">1. Konfigurasi ujian</p>
+            <h2>Set jawaban benar</h2>
+          </div>
+          <button id="generateSheetBtn" class="secondary-btn" type="button">Buat Lembar Jawaban</button>
+        </div>
+
+        <div class="config-grid">
+          <label>
+            <span>Nama ujian</span>
+            <input id="examTitle" type="text" value="Ujian Harian IPA" />
+          </label>
+          <label>
+            <span>Jumlah soal</span>
+            <input id="questionCount" type="number" min="1" max="60" value="20" />
+          </label>
+          <label>
+            <span>Pilihan jawaban</span>
+            <select id="choiceCount">
+              <option value="4">A-D</option>
+              <option value="5" selected>A-E</option>
+            </select>
+          </label>
+          <label>
+            <span>Nilai maksimum</span>
+            <input id="maxScore" type="number" min="1" value="100" />
+          </label>
+        </div>
+
+        <div class="answer-key-wrap">
+          <div class="answer-key-head">
+            <h3>Kunci jawaban</h3>
+            <div class="mini-actions">
+              <button id="fillAlternatingBtn" class="tag-btn" type="button">Pola A-B-C</button>
+              <button id="clearAnswerKeyBtn" class="tag-btn" type="button">Kosongkan</button>
+            </div>
+          </div>
+          <div id="answerKeyGrid" class="answer-key-grid"></div>
+        </div>
+      </section>
+
+      <section class="panel scan-panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">2. Scan lembar siswa</p>
+            <h2>Ambil dari kamera atau upload</h2>
+          </div>
+          <button id="scanCurrentBtn" class="primary-btn" type="button">Proses Scan</button>
+        </div>
+
+        <div class="scan-actions">
+          <div class="upload-card">
+            <label class="upload-dropzone" for="sheetUpload">
+              <input id="sheetUpload" accept="image/*" type="file" />
+              <span>Upload foto LJK siswa</span>
+              <small>Disarankan posisi tegak lurus dan keempat marker hitam terlihat.</small>
+            </label>
+          </div>
+
+          <div class="camera-card">
+            <video id="cameraFeed" autoplay playsinline muted></video>
+            <div class="camera-actions">
+              <button id="startCameraBtn" class="secondary-btn" type="button">Nyalakan Kamera</button>
+              <button id="captureBtn" class="ghost-btn" type="button">Ambil Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="student-meta">
+          <label>
+            <span>Nama siswa</span>
+            <input id="studentName" type="text" placeholder="Contoh: Siti Nurhaliza" />
+          </label>
+          <label>
+            <span>ID / Nomor peserta</span>
+            <input id="studentId" type="text" placeholder="Contoh: 20260017" />
+          </label>
+          <label>
+            <span>Ambang deteksi</span>
+            <input id="detectionThreshold" type="range" min="0.35" max="0.85" step="0.01" value="0.58" />
+            <small id="thresholdValue">58%</small>
+          </label>
+        </div>
+
+        <div class="preview-stack">
+          <div class="preview-card">
+            <div class="preview-head">
+              <h3>Preview scan</h3>
+              <button id="rotateBtn" class="tag-btn" type="button">Putar 90°</button>
+            </div>
+            <canvas id="previewCanvas" width="900" height="1200"></canvas>
+          </div>
+          <div class="preview-card">
+            <div class="preview-head">
+              <h3>Hasil analisis bubble</h3>
+              <span id="analysisStatus" class="status-pill">Belum diproses</span>
+            </div>
+            <canvas id="analysisCanvas" width="900" height="1200"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">3. Hasil pemeriksaan</p>
+            <h2>Rekap siswa</h2>
+          </div>
+          <button id="exportCsvBtn" class="secondary-btn" type="button">Export CSV</button>
+        </div>
+
+        <div class="score-card">
+          <div>
+            <span>Skor</span>
+            <strong id="scoreValue">0</strong>
+          </div>
+          <div>
+            <span>Benar</span>
+            <strong id="correctCount">0</strong>
+          </div>
+          <div>
+            <span>Salah / kosong</span>
+            <strong id="incorrectCount">0</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong id="scanSummary">Menunggu scan</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kunci</th>
+                <th>Terdeteksi</th>
+                <th>Hasil</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel sheet-panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Lembar jawaban</p>
+            <h2>Template siap print</h2>
+          </div>
+          <button id="printSheetBtn" class="primary-btn" type="button">Print Template</button>
+        </div>
+        <div class="sheet-canvas-wrap">
+          <canvas id="sheetCanvas" width="1240" height="1754"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <canvas id="hiddenCanvas" width="1240" height="1754" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
